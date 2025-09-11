@@ -7,6 +7,7 @@ jobs:
     runs-on: windows-2022
     steps:
     - name: Cache CUDA Toolkit
+      id: cuda-cache
       uses: actions/cache@v3
       with:
         path: "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA"
@@ -20,6 +21,7 @@ jobs:
     # (Be careful of the branch selection; for example, v0.2.24 only supports up to 12.9.0)
     # https://github.com/Jimver/cuda-toolkit/blob/master/src/links/windows-links.ts
     - name: Setup CUDA Toolkit 12.9.0
+      if: steps.cuda-cache.outputs.cache-hit != 'true'
       uses: Jimver/cuda-toolkit@v0.2.24
       with:
         cuda: '12.9.0'
