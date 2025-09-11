@@ -32,12 +32,12 @@ jobs:
     - name: Setup Python
       uses: actions/setup-python@v6
       with:
-        python-version: '3.13'
+        python-version: '3.13.6'
     
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install wheel cmake scikit-build-core
+        pip install wheel cmake scikit-build-core delvewheel
         pip install typing-extensions numpy==1.26.4 diskcache jinja2
       shell: pwsh
 
@@ -46,11 +46,20 @@ jobs:
     - name: Build llama-cpp-python wheel
       run: |
         $ENV:CMAKE_ARGS="-DGGML_CUDA=on"
-        pip wheel llama-cpp-python
+        pip wheel --no-deps llama-cpp-python
+        gci -Filter llama_cpp_python*.whl -File | Select-Object -First 1 | `
+            %{ "WHEEL_NAME=$($_.Name)" } | Out-File -FilePath "$env:GITHUB_ENV" -Encoding utf8 -Append
+      shell: pwsh
+
+    - name: Repair wheel for Windows
+      run: |
+        delvewheel -v repair --analyze-existing `
+            --add-path "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.9\bin" `
+            ${{ env.WHEEL_NAME }}
       shell: pwsh
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4.6.2
       with:
         name: wheel
-        path: ./llama_cpp_python*.whl
+        path: ./wheelhouse/llama_cpp_python*.whl
