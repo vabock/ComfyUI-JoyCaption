@@ -12,7 +12,13 @@ jobs:
         path: "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA"
         key: cuda-12.9.0
     
-    #https://github.com/Jimver/cuda-toolkit/blob/master/src/links/windows-links.ts
+    # Jimver/cuda-toolkit v0.2.25 and later versions contain issues on Windows runner.
+    # - Errors when installing on Windows starting from version 0.2.25 · Issue #395 · Jimver/cuda-toolkit
+    # - https://github.com/Jimver/cuda-toolkit/issues/395
+    #
+    # Supported CUDA versions are listed on this link
+    # (Be careful of the branch selection; for example, v0.2.24 only supports up to 12.9.0)
+    # https://github.com/Jimver/cuda-toolkit/blob/master/src/links/windows-links.ts
     - name: Setup CUDA Toolkit 12.9.0
       uses: Jimver/cuda-toolkit@v0.2.24
       with:
@@ -35,6 +41,8 @@ jobs:
         pip install typing-extensions numpy==1.26.4 diskcache jinja2
       shell: pwsh
 
+      # While the GGML_STATIC flag enables static linking of CUDA library, 
+      # no static version of cublas is provided, so CUDA Toolkit remains necessary for execution.
     - name: Build llama-cpp-python wheel
       run: |
         $ENV:CMAKE_ARGS="-DGGML_CUDA=on"
