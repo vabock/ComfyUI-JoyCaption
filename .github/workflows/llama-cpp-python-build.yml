@@ -17,6 +17,8 @@ jobs:
       if: steps.cuda-cache.outputs.cache-hit == 'true'
       run: |
         echo 'CUDA_PATH="C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"' >> $GITHUB_ENV
+        echo 'CUDA_PATH_V12_9="C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9"' >> $GITHUB_ENV
+        echo "CUDA_PATH_VX_Y=CUDA_PATH_V12_9" >> $GITHUB_ENV
         echo "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9\\bin" >> $GITHUB_PATH
       shell: bash
     
